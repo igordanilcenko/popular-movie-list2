@@ -5,6 +5,7 @@ import com.ihardanilchanka.sampleapp2.data.database.entity.MovieEntity
 import com.ihardanilchanka.sampleapp2.data.database.entity.SimilarMovieEntity
 import com.ihardanilchanka.sampleapp2.data.model.GenreDto
 import com.ihardanilchanka.sampleapp2.data.model.ImageConfigDto
+import com.ihardanilchanka.sampleapp2.data.model.MovieDetailDto
 import com.ihardanilchanka.sampleapp2.data.model.MovieDto
 import com.ihardanilchanka.sampleapp2.data.model.ReviewDto
 import com.ihardanilchanka.sampleapp2.domain.model.Movie
@@ -40,6 +41,17 @@ fun fakeMovieDto(id: Int = 1) = MovieDto(
     voteCount = 100,
     voteAverage = 7.0,
     genreIds = listOf(28),
+)
+
+fun fakeMovieDetailDto(id: Int = 1) = MovieDetailDto(
+    id = id,
+    posterPath = null,
+    overview = "Overview $id",
+    releaseDate = null,
+    title = "Movie $id",
+    backdropPath = null,
+    voteAverage = 7.0,
+    genres = listOf(fakeGenreDto(28)),
 )
 
 fun fakeReviewDto(id: String = "r1") = ReviewDto(

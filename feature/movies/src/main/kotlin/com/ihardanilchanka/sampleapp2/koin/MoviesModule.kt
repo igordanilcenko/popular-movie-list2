@@ -18,7 +18,6 @@ import com.ihardanilchanka.sampleapp2.domain.usecase.LoadGenreListUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.LoadReviewListUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.MovieConfigUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.MovieUseCase
-import com.ihardanilchanka.sampleapp2.domain.usecase.SelectedMovieUseCase
 import com.ihardanilchanka.sampleapp2.presentation.moviedetail.MovieDetailViewModel
 import com.ihardanilchanka.sampleapp2.presentation.movielist.MovieListViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -37,12 +36,11 @@ object MoviesModule {
         viewModelOf(::MovieListViewModel)
         viewModelOf(::MovieDetailViewModel)
 
+        factory { MovieUseCase.LoadDetail(get(), get()) }
         factory { MovieUseCase.LoadSimilar(get(), get()) }
         factory { MovieUseCase.LoadPopular(get(), get()) }
         factory { MovieUseCase.RefreshPopular(get(), get()) }
         factory { MovieUseCase.FetchMorePopular(get(), get()) }
-        factory { SelectedMovieUseCase.Load(get()) }
-        factory { SelectedMovieUseCase.Select(get(), get()) }
         factory { LoadConfigUseCase(get()) }
         factory { LoadGenreListUseCase(get()) }
         factory { LoadReviewListUseCase(get()) }

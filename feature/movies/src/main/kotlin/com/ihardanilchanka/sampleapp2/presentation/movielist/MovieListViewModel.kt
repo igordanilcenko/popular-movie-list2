@@ -6,15 +6,15 @@ import com.ihardanilchanka.sampleapp2.LoadingState.Error
 import com.ihardanilchanka.sampleapp2.LoadingState.Loading
 import com.ihardanilchanka.sampleapp2.LoadingState.Ready
 import com.ihardanilchanka.sampleapp2.domain.model.Movie
+import com.ihardanilchanka.sampleapp2.domain.navigation.ShowMovieDetailUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.MovieUseCase
-import com.ihardanilchanka.sampleapp2.domain.usecase.SelectedMovieUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MovieListViewModel(
-    private val selectMovie: SelectedMovieUseCase.Select,
+    private val showMovieDetail: ShowMovieDetailUseCase,
     private val refreshPopularMovieList: MovieUseCase.RefreshPopular,
     private val fetchMorePopularMovies: MovieUseCase.FetchMorePopular,
     private val loadPopularMovies: MovieUseCase.LoadPopular,
@@ -31,7 +31,7 @@ class MovieListViewModel(
     }
 
     fun onMovieSelected(item: Movie) {
-        selectMovie(item)
+        showMovieDetail(item.id)
     }
 
     fun onReloadClicked() {

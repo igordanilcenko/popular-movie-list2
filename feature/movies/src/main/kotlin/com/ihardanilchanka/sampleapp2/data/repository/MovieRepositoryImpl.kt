@@ -4,7 +4,6 @@ import com.ihardanilchanka.sampleapp2.ApiConfig
 import com.ihardanilchanka.sampleapp2.data.MoviesRestInterface
 import com.ihardanilchanka.sampleapp2.data.database.dao.MovieDao
 import com.ihardanilchanka.sampleapp2.data.database.dao.SimilarMovieDao
-import com.ihardanilchanka.sampleapp2.domain.model.Movie
 import com.ihardanilchanka.sampleapp2.domain.model.RawMovie
 import com.ihardanilchanka.sampleapp2.domain.repository.MovieRepository
 import com.ihardanilchanka.sampleapp2.simulateNetworkDelay
@@ -16,18 +15,24 @@ class MovieRepositoryImpl(
     private val movieDao: MovieDao,
 ) : MovieRepository {
 
-    private var selectedMovie: Movie? = null
-
     private var currentPage: Int = 1
     private val popularMoviesCache = mutableListOf<RawMovie>()
 
     private val similarMoviesCache = mutableMapOf<Int, List<RawMovie>>()
 
-    override fun getSelectedMovie(): Movie =
-        selectedMovie ?: error("No movie stored in the MovieRepository!")
+    override suspend fun loadMovieDetail(movieId: Int): RawMovie {
+        val cachedMovie = popularMoviesCache.firstOrNull { it.id == movieId }
+            ?: similarMoviesCache.values
+                .asSequence()
+                .flatten()
+                .firstOrNull { it.id == movieId }
 
-    override fun storeSelectedMovie(movie: Movie) {
-        selectedMovie = movie
+        if (cachedMovie != null) {
+            return cachedMovie
+        }
+
+        simulateNetworkDelay()
+        return moviesRestInterface.getMovieDetail(movieId, ApiConfig.API_KEY).toRawMovie()
     }
 
     override suspend fun loadSimilarMovieList(movieId: Int) = similarMoviesCache[movieId] ?: try {

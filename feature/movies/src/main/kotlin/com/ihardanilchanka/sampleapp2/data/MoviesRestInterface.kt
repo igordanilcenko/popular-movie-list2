@@ -2,6 +2,7 @@ package com.ihardanilchanka.sampleapp2.data
 
 import com.ihardanilchanka.sampleapp2.data.model.ConfigurationResponse
 import com.ihardanilchanka.sampleapp2.data.model.GenreListResponse
+import com.ihardanilchanka.sampleapp2.data.model.MovieDetailDto
 import com.ihardanilchanka.sampleapp2.data.model.MovieListResponse
 import com.ihardanilchanka.sampleapp2.data.model.ReviewListResponse
 import retrofit2.http.GET
@@ -27,6 +28,12 @@ interface MoviesRestInterface {
         @Path("movie_id") movieId: Int,
         @Query("api_key") apiKey: String
     ): MovieListResponse
+
+    @GET("movie/{movie_id}")
+    suspend fun getMovieDetail(
+        @Path("movie_id") movieId: Int,
+        @Query("api_key") apiKey: String
+    ): MovieDetailDto
 
     @GET("configuration")
     suspend fun getConfiguration(

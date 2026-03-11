@@ -13,4 +13,8 @@ class MovieConfigUseCase(
         val genres = loadGenreList()
         return arg.map { it.toMovie(config.secureBaseUrl, genres) }
     }
+
+    suspend operator fun invoke(arg: RawMovie): Movie {
+        return invoke(listOf(arg)).first()
+    }
 }

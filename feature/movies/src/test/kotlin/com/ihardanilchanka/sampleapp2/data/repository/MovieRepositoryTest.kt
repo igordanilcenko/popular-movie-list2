@@ -4,6 +4,7 @@ import com.ihardanilchanka.sampleapp2.data.MoviesRestInterface
 import com.ihardanilchanka.sampleapp2.data.database.dao.MovieDao
 import com.ihardanilchanka.sampleapp2.data.database.dao.SimilarMovieDao
 import com.ihardanilchanka.sampleapp2.data.model.MovieListResponse
+import com.ihardanilchanka.sampleapp2.fakeMovieDetailDto
 import com.ihardanilchanka.sampleapp2.fakeMovieDto
 import com.ihardanilchanka.sampleapp2.fakeMovieEntity
 import com.ihardanilchanka.sampleapp2.fakeSimilarMovieEntity
@@ -23,6 +24,30 @@ class MovieRepositoryTest {
     private val movieDao = mockk<MovieDao>(relaxed = true)
 
     private fun createRepo() = MovieRepositoryImpl(api, similarMovieDao, movieDao)
+
+    @Test
+    fun `loadMovieDetail uses memory cache and skips network when movie is cached`() = runTest {
+        val repo = createRepo()
+        coEvery { api.getPopularMovieList(any(), 1) } returns
+                MovieListResponse(1, listOf(fakeMovieDto(id = 42)), 1, 1)
+
+        repo.fetchMorePopularMovies()
+        val result = repo.loadMovieDetail(42)
+
+        assertEquals(42, result.id)
+        coVerify(exactly = 0) { api.getMovieDetail(any(), any()) }
+    }
+
+    @Test
+    fun `loadMovieDetail calls movie detail api when movie is not cached`() = runTest {
+        val repo = createRepo()
+        coEvery { api.getMovieDetail(42, any()) } returns fakeMovieDetailDto(id = 42)
+
+        val result = repo.loadMovieDetail(42)
+
+        assertEquals(42, result.id)
+        coVerify(exactly = 1) { api.getMovieDetail(42, any()) }
+    }
 
     @Test
     fun `loadSimilarMovieList uses memory cache and skips network on second call for same id`() =
