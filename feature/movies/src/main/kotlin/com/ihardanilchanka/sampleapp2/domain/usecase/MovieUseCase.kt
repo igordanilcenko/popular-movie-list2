@@ -5,6 +5,13 @@ import com.ihardanilchanka.sampleapp2.domain.repository.MovieRepository
 
 
 class MovieUseCase {
+    class LoadDetail(
+        private val movieRepository: MovieRepository,
+        private val mapToMovie: MovieConfigUseCase,
+    ) : SuspendUseCase<Int, Movie> {
+        override suspend fun invoke(arg: Int) = mapToMovie(movieRepository.loadMovieDetail(arg))
+    }
+
     class LoadSimilar(
         private val movieRepository: MovieRepository,
         private val mapToMovieList: MovieConfigUseCase,

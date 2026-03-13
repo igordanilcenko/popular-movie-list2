@@ -36,9 +36,15 @@ import com.ihardanilchanka.sampleapp2.presentation.previewReviewLong
 import com.ihardanilchanka.sampleapp2.presentation.previewReviewShort
 import com.ihardanilchanka.sampleapp2.resource.AppTheme
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
-fun MovieDetailScreen(viewModel: MovieDetailViewModel = koinViewModel()) {
+fun MovieDetailScreen(
+    movieId: Int,
+    viewModel: MovieDetailViewModel = koinViewModel(
+        parameters = { parametersOf(movieId) }
+    ),
+) {
     val uiState by viewModel.movieDetailUiState.collectAsState()
 
     MovieDetailScreenContent(

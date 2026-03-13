@@ -3,7 +3,7 @@ package com.ihardanilchanka.sampleapp2.presentation.movielist
 import app.cash.turbine.test
 import com.ihardanilchanka.sampleapp2.LoadingState
 import com.ihardanilchanka.sampleapp2.domain.usecase.MovieUseCase
-import com.ihardanilchanka.sampleapp2.domain.usecase.SelectedMovieUseCase
+import com.ihardanilchanka.sampleapp2.domain.navigation.ShowMovieDetailUseCase
 import com.ihardanilchanka.sampleapp2.fakeMovie
 import com.ihardanilchanka.sampleapp2.presentation.util.MainDispatcherRule
 import io.mockk.coEvery
@@ -27,13 +27,13 @@ class MovieListViewModelTest {
 
     private val movieList = listOf(fakeMovie(1), fakeMovie(2))
 
-    private val selectMovie: SelectedMovieUseCase.Select = mockk(relaxed = true)
+    private val showMovieDetail: ShowMovieDetailUseCase = mockk(relaxed = true)
     private val refreshPopularMovieList: MovieUseCase.RefreshPopular = mockk()
     private val fetchMorePopularMovies: MovieUseCase.FetchMorePopular = mockk()
     private val loadPopularMovies: MovieUseCase.LoadPopular = mockk()
 
     private fun createViewModel() = MovieListViewModel(
-        selectMovie = selectMovie,
+        showMovieDetail = showMovieDetail,
         refreshPopularMovieList = refreshPopularMovieList,
         fetchMorePopularMovies = fetchMorePopularMovies,
         loadPopularMovies = loadPopularMovies,

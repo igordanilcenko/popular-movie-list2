@@ -11,7 +11,7 @@ class AppNavigation(
         navigationController.navigateUp()
     }
 
-    override fun goToMovieDetail() {
-        navigationController.navigate(NavigationDestination(route = AppNavigationRoute.movieDetail))
+    override fun goToMovieDetail(movieId: Int) {
+        navigationController.navigate(NavigationDestination(route = AppNavigationRoute.movieDetail(movieId)))
     }
 }

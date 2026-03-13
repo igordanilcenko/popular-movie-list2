@@ -6,55 +6,73 @@ import com.ihardanilchanka.sampleapp2.LoadingState.Error
 import com.ihardanilchanka.sampleapp2.LoadingState.Loading
 import com.ihardanilchanka.sampleapp2.domain.NavigateUpUseCase
 import com.ihardanilchanka.sampleapp2.domain.model.Movie
+import com.ihardanilchanka.sampleapp2.domain.navigation.ShowMovieDetailUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.LoadReviewListUseCase
 import com.ihardanilchanka.sampleapp2.domain.usecase.MovieUseCase
-import com.ihardanilchanka.sampleapp2.domain.usecase.SelectedMovieUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MovieDetailViewModel(
-    private val getSelectedMovie: SelectedMovieUseCase.Load,
-    private val loadSimilarMovies: MovieUseCase.LoadSimilar,
-    private val loadReviews: LoadReviewListUseCase,
+    private val movieId: Int,
+    private val loadMovieDetailUseCase: MovieUseCase.LoadDetail,
+    private val loadSimilarMoviesUseCase: MovieUseCase.LoadSimilar,
+    private val loadReviewsUseCase: LoadReviewListUseCase,
     private val goBack: NavigateUpUseCase,
-    private val selectMovie: SelectedMovieUseCase.Select,
+    private val showMovieDetail: ShowMovieDetailUseCase,
 ) : ViewModel() {
 
-    private val _movieDetailUiState = MutableStateFlow(MovieDetailUiState(getSelectedMovie()))
+    private val _movieDetailUiState = MutableStateFlow(MovieDetailUiState())
     val movieDetailUiState: StateFlow<MovieDetailUiState>
         get() = _movieDetailUiState.asStateFlow()
 
     init {
-        loadSimilarMovies()
-        loadReviews()
+        loadMovieDetail()
     }
 
     fun onMovieSelected(item: Movie) {
-        selectMovie(item)
+        showMovieDetail(item.id)
     }
 
     fun onReloadSimilarMoviesClicked() {
-        loadSimilarMovies()
+        movieDetailUiState.value.movie?.let { loadSimilarMovies(it) } ?: loadMovieDetail()
     }
 
     fun onReloadReviewsClicked() {
-        loadReviews()
+        movieDetailUiState.value.movie?.let { loadReviews(it) } ?: loadMovieDetail()
     }
 
     fun navigateUp() {
         goBack()
     }
 
-    private fun loadSimilarMovies() {
+    private fun loadMovieDetail() {
+        viewModelScope.launch {
+            runCatching {
+                loadMovieDetailUseCase(movieId)
+            }.onSuccess { movie ->
+                _movieDetailUiState.value = _movieDetailUiState.value.copy(movie = movie)
+                loadSimilarMovies(movie)
+                loadReviews(movie)
+            }.onFailure { error ->
+                error.printStackTrace()
+                _movieDetailUiState.value = _movieDetailUiState.value.copy(
+                    similarMoviesUiState = SimilarMoviesUiState(loadingState = Error(error)),
+                    reviewsUiState = ReviewsUiState(loadingState = Error(error)),
+                )
+            }
+        }
+    }
+
+    private fun loadSimilarMovies(movie: Movie) {
         viewModelScope.launch {
             _movieDetailUiState.value = _movieDetailUiState.value.copy(
                 similarMoviesUiState = SimilarMoviesUiState(loadingState = Loading)
             )
 
             runCatching {
-                loadSimilarMovies(getSelectedMovie())
+                loadSimilarMoviesUseCase(movie)
             }.onSuccess { result ->
                 _movieDetailUiState.value = _movieDetailUiState.value.copy(
                     similarMoviesUiState = SimilarMoviesUiState(similarMovies = result)
@@ -68,14 +86,14 @@ class MovieDetailViewModel(
         }
     }
 
-    private fun loadReviews() {
+    private fun loadReviews(movie: Movie) {
         viewModelScope.launch {
             _movieDetailUiState.value = _movieDetailUiState.value.copy(
                 reviewsUiState = ReviewsUiState(loadingState = Loading)
             )
 
             runCatching {
-                loadReviews(getSelectedMovie())
+                loadReviewsUseCase(movie)
             }.onSuccess { reviews ->
                 _movieDetailUiState.value = _movieDetailUiState.value.copy(
                     reviewsUiState = ReviewsUiState(reviews = reviews)

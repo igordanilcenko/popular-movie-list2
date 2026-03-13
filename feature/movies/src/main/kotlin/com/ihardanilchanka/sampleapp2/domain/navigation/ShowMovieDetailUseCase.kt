@@ -1,11 +1,11 @@
 package com.ihardanilchanka.sampleapp2.domain.navigation
 
-import com.ihardanilchanka.sampleapp2.domain.usecase.NoArgsUseCase
+import com.ihardanilchanka.sampleapp2.domain.usecase.UseCase
 
 class ShowMovieDetailUseCase(
     private val navigationController: MoviesNavigation,
-) : NoArgsUseCase<Unit> {
-    override fun invoke() {
-        navigationController.goToMovieDetail()
+) : UseCase<Int, Unit> {
+    override fun invoke(arg: Int) {
+        navigationController.goToMovieDetail(arg)
     }
 }

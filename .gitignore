@@ -13,15 +13,7 @@ jacoco.exec
 
 # IntelliJ Idea / Android Studio
 *.iml
-.idea/*
-!.idea/codeStyles
-!.idea/dictionaries
-!.idea/fileTemplates
-!.idea/inspectionProfiles
-!.idea/codeInsightSettings.xml
-!.idea/encodings.xml
-!.idea/kotlinScripting.xml
-!.idea/vcs.xml
+.idea/
 
 # macOS
 .DS_Store
